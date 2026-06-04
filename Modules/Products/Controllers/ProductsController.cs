@@ -4,23 +4,17 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace first_last_dot_net.Modules.Products.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
-public class ProductsController(IProductService productService) : ControllerBase
+public class ProductsController(IProductService productService) : Controller
 {
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<ProductResponse>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<ProductResponse>>> GetAll(CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         var products = await productService.GetAllAsync(cancellationToken);
-
-        return Ok(products);
+        return View(products);
     }
 
-    [HttpGet("{id:int}")]
-    [ProducesResponseType(typeof(ProductResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ProductResponse>> GetById(int id, CancellationToken cancellationToken)
+    [HttpGet]
+    public async Task<IActionResult> Details(int id, CancellationToken cancellationToken)
     {
         var product = await productService.GetByIdAsync(id, cancellationToken);
 
@@ -29,30 +23,58 @@ public class ProductsController(IProductService productService) : ControllerBase
             return NotFound();
         }
 
-        return Ok(product);
+        return View(product);
+    }
+
+    [HttpGet]
+    public IActionResult Create()
+    {
+        return View();
     }
 
     [HttpPost]
-    [ProducesResponseType(typeof(ProductResponse), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<ActionResult<ProductResponse>> Create(
-        CreateProductRequest request,
-        CancellationToken cancellationToken)
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(CreateProductRequest request, CancellationToken cancellationToken)
     {
-        var product = await productService.CreateAsync(request, cancellationToken);
+        if (!ModelState.IsValid)
+        {
+            return View(request);
+        }
 
-        return CreatedAtAction(nameof(GetById), new { id = product.Id }, product);
+        await productService.CreateAsync(request, cancellationToken);
+        return RedirectToAction(nameof(Index));
     }
 
-    [HttpPut("{id:int}")]
-    [ProducesResponseType(typeof(ProductResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ProductResponse>> Update(
-        int id,
-        UpdateProductRequest request,
-        CancellationToken cancellationToken)
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
+        var product = await productService.GetByIdAsync(id, cancellationToken);
+
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        var request = new UpdateProductRequest
+        {
+            Name = product.Name,
+            Description = product.Description,
+            Price = product.Price,
+            Stock = product.Stock
+        };
+
+        return View(request);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, UpdateProductRequest request, CancellationToken cancellationToken)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(request);
+        }
+
         var product = await productService.UpdateAsync(id, request, cancellationToken);
 
         if (product is null)
@@ -60,13 +82,25 @@ public class ProductsController(IProductService productService) : ControllerBase
             return NotFound();
         }
 
-        return Ok(product);
+        return RedirectToAction(nameof(Index));
     }
 
-    [HttpDelete("{id:int}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [HttpGet]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        var product = await productService.GetByIdAsync(id, cancellationToken);
+
+        if (product is null)
+        {
+            return NotFound();
+        }
+
+        return View(product);
+    }
+
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken cancellationToken)
     {
         var deleted = await productService.DeleteAsync(id, cancellationToken);
 
@@ -75,6 +109,6 @@ public class ProductsController(IProductService productService) : ControllerBase
             return NotFound();
         }
 
-        return NoContent();
+        return RedirectToAction(nameof(Index));
     }
 }

@@ -1,0 +1,112 @@
+@model IReadOnlyList<ProductResponse>
+
+@{
+    ViewData["Title"] = "Catalog Dashboard";
+    var totalProducts = Model.Count;
+    var totalStock = Model.Sum(p => p.Stock);
+    var totalCapital = Model.Sum(p => p.Price * p.Stock);
+    var lowStockCount = Model.Count(p => p.Stock <= 5);
+}
+
+<div class="fade-in">
+    <!-- Metrics Grid -->
+    <div class="metrics-grid">
+        <div class="metric-card fade-in delay-1">
+            <div class="metric-icon blue">📦</div>
+            <div class="metric-info">
+                <span class="metric-label">Total Products</span>
+                <span class="metric-value">@totalProducts</span>
+            </div>
+        </div>
+        
+        <div class="metric-card fade-in delay-2">
+            <div class="metric-icon emerald">💰</div>
+            <div class="metric-info">
+                <span class="metric-label">Capital Value</span>
+                <span class="metric-value">$@totalCapital.ToString("N2")</span>
+            </div>
+        </div>
+        
+        <div class="metric-card fade-in delay-3">
+            <div class="metric-icon violet">⚠️</div>
+            <div class="metric-info">
+                <span class="metric-label">Low Stock (≤5)</span>
+                <span class="metric-value">@lowStockCount</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header Actions -->
+    <div class="header-actions">
+        <div class="header-title">
+            <h1>Product Catalog</h1>
+            <p>Manage and monitor your active product inventory.</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary">
+            <span>+</span> Add New Product
+        </a>
+    </div>
+
+    <!-- Catalog Table Card -->
+    <div class="glass-card">
+        @if (Model.Count == 0)
+        {
+            <div style="text-align: center; padding: 3rem 1rem; color: var(--text-secondary);">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📭</div>
+                <h3>No products found in the catalog</h3>
+                <p style="margin-top: 0.5rem; color: var(--text-muted);">Get started by creating your very first product.</p>
+                <a asp-action="Create" class="btn btn-primary" style="margin-top: 1.5rem;">Create Product</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Product Info</th>
+                            <th>Price</th>
+                            <th>Stock Status</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var product in Model)
+                        {
+                            <tr>
+                                <td>#@product.Id</td>
+                                <td>
+                                    <div class="table-product-name">@product.Name</div>
+                                    <div class="table-product-desc">@product.Description</div>
+                                </td>
+                                <td>$@product.Price.ToString("N2")</td>
+                                <td>
+                                    @if (product.Stock == 0)
+                                    {
+                                        <span class="badge badge-out-of-stock">Out of Stock</span>
+                                    }
+                                    else if (product.Stock <= 5)
+                                    {
+                                        <span class="badge badge-low-stock">Low Stock (@product.Stock)</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-in-stock">In Stock (@product.Stock)</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="action-links" style="justify-content: flex-end;">
+                                        <a asp-action="Details" asp-route-id="@product.Id" class="btn btn-secondary btn-sm">View</a>
+                                        <a asp-action="Edit" asp-route-id="@product.Id" class="btn btn-secondary btn-sm" style="border-color: rgba(99,102,241,0.3); color: #a5b4fc;">Edit</a>
+                                        <a asp-action="Delete" asp-route-id="@product.Id" class="btn btn-secondary btn-sm" style="border-color: rgba(239,68,68,0.3); color: #fca5a5;">Delete</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

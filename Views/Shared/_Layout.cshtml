@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Inventory Management System</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a asp-controller="Products" asp-action="Index" class="nav-logo">
+                <div class="nav-logo-icon">P</div>
+                <div class="nav-logo-text">Product<span>Flow</span></div>
+            </a>
+            <nav class="nav-links">
+                <a asp-controller="Products" asp-action="Index" class="nav-link active">Catalog</a>
+                <a asp-controller="Products" asp-action="Create" class="nav-link">New Product</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        @RenderBody()
+    </main>
+
+    <footer>
+        <div class="footer-container">
+            <p>&copy; @DateTime.UtcNow.Year - ProductFlow Inventory Management System. Powered by .NET Core MVC & MySQL.</p>
+        </div>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

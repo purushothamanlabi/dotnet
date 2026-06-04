@@ -1,0 +1,80 @@
+@model ProductResponse
+
+@{
+    ViewData["Title"] = "Product Details";
+}
+
+<div class="fade-in" style="max-width: 800px; margin: 0 auto;">
+    <div style="margin-bottom: 1.5rem;">
+        <a asp-action="Index" style="color: var(--text-secondary); display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500;">
+            ← Back to Catalog
+        </a>
+    </div>
+
+    <div class="header-actions">
+        <div class="header-title">
+            <h1>Product Details</h1>
+            <p>Detailed overview of product #@Model.Id</p>
+        </div>
+        <div class="action-links">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary" style="background: linear-gradient(135deg, var(--accent), #4f46e5);">Edit Product</a>
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-secondary" style="border-color: rgba(239,68,68,0.4); color: #fca5a5;">Delete</a>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="details-grid">
+            <div class="detail-item" style="grid-column: span 2;">
+                <span class="detail-label">Product Name</span>
+                <span class="detail-val" style="font-size: 1.5rem; font-weight: 700;">@Model.Name</span>
+            </div>
+
+            <div class="detail-item" style="grid-column: span 2;">
+                <span class="detail-label">Description</span>
+                <span class="detail-val" style="color: var(--text-secondary); line-height: 1.6;">
+                    @(string.IsNullOrWhiteSpace(Model.Description) ? "No description provided." : Model.Description)
+                </span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Price</span>
+                <span class="detail-val-price">$@Model.Price.ToString("N2")</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Current Stock</span>
+                <span class="detail-val">
+                    @Model.Stock units
+                    <div style="margin-top: 0.25rem;">
+                        @if (Model.Stock == 0)
+                        {
+                            <span class="badge badge-out-of-stock">Out of Stock</span>
+                        }
+                        else if (Model.Stock <= 5)
+                        {
+                            <span class="badge badge-low-stock">Low Stock</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-in-stock">In Stock</span>
+                        }
+                    </div>
+                </span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Created At</span>
+                <span class="detail-val" style="color: var(--text-muted); font-size: 0.95rem;">
+                    @Model.CreatedAt.ToLocalTime().ToString("g")
+                </span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Last Updated</span>
+                <span class="detail-val" style="color: var(--text-muted); font-size: 0.95rem;">
+                    @(Model.UpdatedAt.HasValue ? Model.UpdatedAt.Value.ToLocalTime().ToString("g") : "Never updated")
+                </span>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,62 @@
+@model ProductResponse
+
+@{
+    ViewData["Title"] = "Delete Product";
+}
+
+<div class="fade-in" style="max-width: 600px; margin: 0 auto;">
+    <div style="margin-bottom: 1.5rem;">
+        <a asp-action="Index" style="color: var(--text-secondary); display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500;">
+            ← Back to Catalog
+        </a>
+    </div>
+
+    <div class="header-actions">
+        <div class="header-title">
+            <h1 style="color: var(--danger);">Delete Product</h1>
+            <p>Are you sure you want to permanently remove this product from the inventory?</p>
+        </div>
+    </div>
+
+    <div class="glass-card" style="border-color: rgba(239, 68, 68, 0.2);">
+        <!-- Danger Banner -->
+        <div class="danger-banner">
+            <span class="danger-banner-icon">⚠️</span>
+            <span><strong>Warning:</strong> This action is irreversible. The product data and stock numbers will be deleted permanently.</span>
+        </div>
+
+        <div class="details-grid" style="margin-bottom: 2rem;">
+            <div class="detail-item" style="grid-column: span 2;">
+                <span class="detail-label">Product Name</span>
+                <span class="detail-val" style="font-size: 1.25rem; font-weight: 700;">@Model.Name</span>
+            </div>
+
+            <div class="detail-item" style="grid-column: span 2;">
+                <span class="detail-label">Description</span>
+                <span class="detail-val" style="color: var(--text-secondary);">
+                    @(string.IsNullOrWhiteSpace(Model.Description) ? "No description provided." : Model.Description)
+                </span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Price</span>
+                <span class="detail-val-price" style="color: var(--text-primary); font-size: 1.25rem;">$@Model.Price.ToString("N2")</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Current Stock</span>
+                <span class="detail-val">@Model.Stock units</span>
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            
+            <div style="display: flex; gap: 1rem; justify-content: flex-end; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-danger">Confirm Deletion</button>
+            </div>
+        </form>
+    </div>
+</div>

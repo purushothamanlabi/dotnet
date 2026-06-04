@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+
+*.log
+*.user
+*.suo
+*.rsuser
+
+.build/
